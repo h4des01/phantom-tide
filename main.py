@@ -1,11 +1,13 @@
 import pygame
 import sys
+import math
 from constants import *
 from arena import Arena
 from player import Player
 from guard import Guard
 from artifact import Artifact
-from ui import draw_ui, draw_game_over, draw_start
+from audio import AudioManager
+from ui import draw_ui, draw_game_over, draw_start, draw_atmosphere, draw_stealth_familiar
 
 def make_guards(round_num):
     speed  = GUARD_BASE_SPEED  + GUARD_SPEED_INC  * (round_num - 1)
@@ -42,6 +44,8 @@ def main():
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Phantom Tide")
     clock  = pygame.time.Clock()
+    audio  = AudioManager()
+    audio.start_ambience()
 
     state      = "start"
     score      = 0
@@ -65,6 +69,8 @@ def main():
                 if event.key == pygame.K_r:
                     score, round_num, detection = 0, 1, 0.0
                     player, guards, artifact, arena = reset_round(round_num)
+                    audio.reset_death()
+                    audio.stop_action_loops()
                     state = "playing"
 
         arena.draw(screen)
@@ -74,7 +80,15 @@ def main():
 
         elif state == "playing":
             keys = pygame.key.get_pressed()
+            wants_move = (
+                keys[pygame.K_LEFT] or keys[pygame.K_a] or
+                keys[pygame.K_RIGHT] or keys[pygame.K_d] or
+                keys[pygame.K_UP] or keys[pygame.K_w] or
+                keys[pygame.K_DOWN] or keys[pygame.K_s]
+            )
+            old_pos = player.rect.topleft
             player.update(keys, arena)
+            audio.update_footsteps(wants_move and player.rect.topleft != old_pos)
 
             seen = False
             for guard in guards:
@@ -89,9 +103,12 @@ def main():
                 detection = min(100, detection + DETECTION_FILL_RATE)
             else:
                 detection = max(0, detection - DETECTION_DRAIN_RATE)
+            audio.update_paranoia(detection)
 
             if detection >= 100:
                 state = "gameover"
+                audio.stop_action_loops()
+                audio.play_death()
 
             ex, ey = EXTRACTION_POS
             extraction_rect = pygame.Rect(ex, ey, EXTRACTION_SIZE, EXTRACTION_SIZE)
@@ -101,21 +118,31 @@ def main():
                 artifact.active = False
 
             if player.has_artifact and player.rect.colliderect(extraction_rect):
+                audio.play_success()
                 score     += 1
                 round_num += 1
                 detection  = 0.0
+                audio.update_paranoia(detection)
+                audio.update_footsteps(False)
                 player, guards, artifact, arena = reset_round(round_num)
 
             artifact.draw(screen)
-            pygame.draw.rect(screen, TEAL, extraction_rect, 3)
+            # Pulsing ghostly extraction outline matching the cursed aesthetic
+            pulse_alpha = int(130 + 55 * math.sin(pygame.time.get_ticks() / 140.0))
+            glow_rect_surf = pygame.Surface((extraction_rect.w, extraction_rect.h), pygame.SRCALPHA)
+            pygame.draw.rect(glow_rect_surf, (45, 195, 205, pulse_alpha), (0, 0, extraction_rect.w, extraction_rect.h), 2, border_radius=4)
+            screen.blit(glow_rect_surf, extraction_rect.topleft)
 
             for guard in guards:
                 guard.draw(screen)
             player.draw(screen)
 
+            draw_atmosphere(screen, player, guards, detection)
+            draw_stealth_familiar(screen, player, detection)
             draw_ui(screen, detection, score, round_num)
 
         elif state == "gameover":
+            audio.update_footsteps(False)
             draw_game_over(screen, score)
 
         pygame.display.flip()

@@ -3,16 +3,28 @@ FPS = 60
 TILE_SIZE = 40
 
 # Colors
-BLACK      = (0, 0, 0)
-WHITE      = (255, 255, 255)
-DARK_GRAY  = (30, 30, 30)
-MID_GRAY   = (60, 60, 60)
-RED        = (200, 40, 40)
-GREEN      = (40, 200, 40)
-GOLD       = (255, 200, 50)
-BLUE       = (50, 100, 200)
-ORANGE     = (255, 140, 0)
-TEAL       = (0, 180, 160)
+BLACK        = (0, 0, 0)
+WHITE        = (220, 215, 200)       # slightly warmer white/parchment tone
+DARK_GRAY    = (20, 24, 28)
+MID_GRAY     = (80, 68, 55)
+RED          = (180, 36, 32)
+GREEN        = (35, 180, 35)
+GOLD         = (210, 155, 60)        # weathered brass/gold
+BLUE         = (20, 35, 52)
+ORANGE       = (220, 110, 36)
+TEAL         = (40, 130, 120)
+DEEP_SEA     = (10, 14, 20)          # darker cinematic navy
+SHIP_FLOOR   = (48, 36, 26)          # darker wood
+SHIP_PLANK   = (66, 48, 34)          # weathered wood
+WET_PLANK    = (30, 42, 45)
+ROTTED_WOOD   = (96, 68, 44)
+LANTERN_GLOW  = (230, 125, 48)
+COLD_DARK     = (12, 22, 32)
+BONE          = (140, 128, 105)
+BLOOD_DARK    = (70, 8, 10)
+GHOST_CYAN    = (45, 195, 205)       # ghostly pirate glow
+GHOST_GLOW    = (25, 140, 160)
+
 
 # Player
 PLAYER_SPEED     = 3
