@@ -59,7 +59,7 @@ def draw_start(surface):
     font_med = pygame.font.SysFont(None, 36)
     font_sm  = pygame.font.SysFont(None, 28)
 
-    t1 = font_big.render("THE ENDLESS HEIST", True, GOLD)
+    t1 = font_big.render("PHANTOM TIDE", True, GOLD)
     t2 = font_med.render("Steal the artifact. Reach the extraction zone.", True, WHITE)
     t3 = font_sm.render("WASD or Arrow Keys to move", True, MID_GRAY)
     t4 = font_med.render("Press ENTER to begin", True, TEAL)

@@ -29,18 +29,71 @@ DETECTION_FILL_RATE  = 0.9
 DETECTION_DRAIN_RATE = 0.5
 
 # Arena walls (x, y, width, height)
-WALLS = [
-    (0,   0,   800, 20),   # top
-    (0,   580, 800, 20),   # bottom
-    (0,   0,   20,  600),  # left
-    (780, 0,   20,  600),  # right
-    (150, 100, 20,  200),  # inner wall 1
-    (300, 300, 200, 20),   # inner wall 2
-    (550, 100, 20,  250),  # inner wall 3
-    (150, 420, 300, 20),   # inner wall 4
+# Multiple arena layouts (walls change every 2 rounds)
+ARENA_LAYOUTS = [
+    # Layout 1 - original
+    [
+        (0,   0,   800, 20),
+        (0,   580, 800, 20),
+        (0,   0,   20,  600),
+        (780, 0,   20,  600),
+        (150, 100, 20,  200),
+        (300, 300, 200, 20),
+        (550, 100, 20,  250),
+        (150, 420, 300, 20),
+    ],
+    # Layout 2 - cross shape
+    [
+        (0,   0,   800, 20),
+        (0,   580, 800, 20),
+        (0,   0,   20,  600),
+        (780, 0,   20,  600),
+        (200, 150, 200, 20),
+        (400, 150, 20,  200),
+        (200, 400, 20,  180),
+        (450, 350, 200, 20),
+        (600, 200, 20,  200),
+    ],
+    # Layout 3 - maze-like
+    [
+        (0,   0,   800, 20),
+        (0,   580, 800, 20),
+        (0,   0,   20,  600),
+        (780, 0,   20,  600),
+        (100, 100, 20,  300),
+        (100, 100, 250, 20),
+        (500, 200, 20,  300),
+        (300, 400, 250, 20),
+        (650, 100, 20,  250),
+    ],
+    # Layout 4 - scattered pillars
+    [
+        (0,   0,   800, 20),
+        (0,   580, 800, 20),
+        (0,   0,   20,  600),
+        (780, 0,   20,  600),
+        (150, 150, 40,  40),
+        (350, 150, 40,  40),
+        (550, 150, 40,  40),
+        (150, 380, 40,  40),
+        (350, 380, 40,  40),
+        (550, 380, 40,  40),
+        (350, 270, 40,  40),
+    ],
 ]
 
-# Artifact & extraction
-ARTIFACT_POS    = (400, 290)
+# Artifact positions that change every 2 rounds
+ARTIFACT_POSITIONS = [
+    (400, 290),
+    (650, 150),
+    (200, 450),
+    (600, 400),
+    (100, 150),
+    (700, 300),
+]
+
+# Keep a default for first round
+WALLS       = ARENA_LAYOUTS[0]
+ARTIFACT_POS = ARTIFACT_POSITIONS[0]
 EXTRACTION_POS  = (680, 500)
 EXTRACTION_SIZE = 50

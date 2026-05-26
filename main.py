@@ -20,28 +20,38 @@ def make_guards(round_num):
         guards.append(Guard(350, 500, [(350, 500), (650, 150)], speed, vision))
     return guards
 
+def get_layout(round_num):
+    index = ((round_num - 1) // 1) % len(ARENA_LAYOUTS)
+    return ARENA_LAYOUTS[index]
+
+def get_artifact_pos(round_num):
+    index = (round_num - 1) % len(ARTIFACT_POSITIONS)
+    return ARTIFACT_POSITIONS[index]
+
 def reset_round(round_num):
-    player   = Player()
-    guards   = make_guards(round_num)
-    artifact = Artifact()
-    return player, guards, artifact
+    layout       = get_layout(round_num)
+    artifact_pos = get_artifact_pos(round_num)
+    player       = Player()
+    guards       = make_guards(round_num)
+    artifact     = Artifact(artifact_pos)
+    arena        = Arena(layout)
+    return player, guards, artifact, arena
 
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("The Endless Heist")
+    pygame.display.set_caption("Phantom Tide")
     clock  = pygame.time.Clock()
-    arena  = Arena()
 
-    state      = "start"   # start | playing | gameover
+    state      = "start"
     score      = 0
     round_num  = 1
     detection  = 0.0
 
-    player, guards, artifact = reset_round(round_num)
+    player, guards, artifact, arena = reset_round(round_num)
 
     while True:
-        dt = clock.tick(FPS)
+        clock.tick(FPS)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -54,10 +64,9 @@ def main():
             if state == "gameover" and event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_r:
                     score, round_num, detection = 0, 1, 0.0
-                    player, guards, artifact = reset_round(round_num)
+                    player, guards, artifact, arena = reset_round(round_num)
                     state = "playing"
 
-        # ── Draw arena always as background ──
         arena.draw(screen)
 
         if state == "start":
@@ -67,7 +76,6 @@ def main():
             keys = pygame.key.get_pressed()
             player.update(keys, arena)
 
-            # Guard update & detection
             seen = False
             for guard in guards:
                 guard.update()
@@ -85,24 +93,19 @@ def main():
             if detection >= 100:
                 state = "gameover"
 
-            # Artifact pickup
             ex, ey = EXTRACTION_POS
             extraction_rect = pygame.Rect(ex, ey, EXTRACTION_SIZE, EXTRACTION_SIZE)
 
-            if (artifact.active and
-                    player.rect.colliderect(artifact.rect)):
+            if artifact.active and player.rect.colliderect(artifact.rect):
                 player.has_artifact = True
                 artifact.active = False
 
-            # Extraction
-            if (player.has_artifact and
-                    player.rect.colliderect(extraction_rect)):
+            if player.has_artifact and player.rect.colliderect(extraction_rect):
                 score     += 1
                 round_num += 1
                 detection  = 0.0
-                player, guards, artifact = reset_round(round_num)
+                player, guards, artifact, arena = reset_round(round_num)
 
-            # Draw everything
             artifact.draw(screen)
             pygame.draw.rect(screen, TEAL, extraction_rect, 3)
 
